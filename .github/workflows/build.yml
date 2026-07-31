@@ -10,41 +10,46 @@ permissions:
 
 jobs:
   build:
-    name: Build Executables
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        include:
-          - os: macos-latest
-            asset_name: Apple-Podcast-Downloader-macOS.zip
-            build_script: |
-              pyinstaller --noconfirm --onedir --windowed --icon="icon.icns" --collect-all yt_dlp --name="Apple Podcast Downloader" apple_podcast_downloader.py
-              cd dist
-              zip -r Apple-Podcast-Downloader-macOS.zip "Apple Podcast Downloader.app"
-          - os: windows-latest
-            asset_name: Apple-Podcast-Downloader-Windows.exe
-            build_script: |
-              pyinstaller --noconfirm --onefile --windowed --collect-all yt_dlp --name="Apple-Podcast-Downloader-Windows" apple_podcast_downloader.py
+    name: Build and Release
+    runs-on: ubuntu-latest
 
     steps:
-      - name: Check out repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+          cache: 'pip'
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install pyinstaller
 
-      - name: Build executable
-        run: ${{ matrix.build_script }}
+      - name: Build macOS Executable
+        run: |
+          pyinstaller --noconfirm --onedir --windowed \
+            --name="Apple Podcast Downloader" \
+            --collect-all yt_dlp \
+            apple_podcast_downloader.py
+          cd dist
+          zip -r Apple-Podcast-Downloader-macOS.zip "Apple Podcast Downloader.app"
 
-      - name: Create Release and Upload Assets
+      - name: Build Windows Executable
+        run: |
+          pyinstaller --noconfirm --onefile --windowed \
+            --name="Apple Podcast Downloader" \
+            --collect-all yt_dlp \
+            apple_podcast_downloader.py
+
+      - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/${{ matrix.asset_name }}
+          files: |
+            dist/Apple-Podcast-Downloader-macOS.zip
+            dist/Apple Podcast Downloader.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
