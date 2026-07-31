@@ -1,0 +1,56 @@
+name: Build Executables
+
+on:
+  push:
+    branches: [ "main" ]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build App (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          pyinstaller --noconsole --onedir apple_podcast_downloader.py
+          cd dist
+          zip -r apple_podcast_downloader_mac.zip apple_podcast_downloader.app
+
+      - name: Build Executable (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          pyinstaller --noconsole --onefile apple_podcast_downloader.py
+
+      - name: Upload macOS Release Artifact
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Apple-Podcast-Downloader-macOS
+          path: dist/apple_podcast_downloader_mac.zip
+
+      - name: Upload Windows Release Artifact
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Apple-Podcast-Downloader-Windows
+          path: dist/apple_podcast_downloader.exe
