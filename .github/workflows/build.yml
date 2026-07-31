@@ -18,13 +18,13 @@ jobs:
           - os: macos-latest
             asset_name: Apple-Podcasts-Downloader-macOS.zip
             build_script: |
-              pyinstaller --noconfirm --onedir --windowed --icon="icon.icns" --name="Apple Podcasts Downloader" apple_podcast_downloader.py
+              pyinstaller --noconfirm --onedir --windowed --icon="icon.icns" --collect-all yt_dlp --name="Apple Podcasts Downloader" apple_podcast_downloader.py
               cd dist
               zip -r Apple-Podcasts-Downloader-macOS.zip "Apple Podcasts Downloader.app"
           - os: windows-latest
             asset_name: Apple-Podcasts-Downloader-Windows.exe
             build_script: |
-              pyinstaller --noconfirm --onefile --windowed --name="Apple-Podcasts-Downloader-Windows" apple_podcast_downloader.py
+              pyinstaller --noconfirm --onefile --windowed --collect-all yt_dlp --name="Apple-Podcasts-Downloader-Windows" apple_podcast_downloader.py
 
     steps:
       - name: Check out repository
