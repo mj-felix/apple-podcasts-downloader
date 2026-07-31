@@ -33,6 +33,7 @@ jobs:
         run: |
           pyinstaller --noconfirm --onedir --windowed \
             --name="Apple Podcast Downloader" \
+            --icon="icon.icns" \
             --collect-all yt_dlp \
             apple_podcast_downloader.py
           cd dist
