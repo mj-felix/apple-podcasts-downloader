@@ -32,25 +32,25 @@ jobs:
       - name: Build App (macOS)
         if: runner.os == 'macOS'
         run: |
-          pyinstaller --noconsole --onedir apple_podcast_downloader.py
+          pyinstaller --noconsole --onedir --name "Apple Podcasts Downloader" --icon=icon.icns apple_podcast_downloader.py
           cd dist
-          zip -r apple_podcast_downloader_mac.zip apple_podcast_downloader.app
+          zip -r "Apple_Podcasts_Downloader_mac.zip" "Apple Podcasts Downloader.app"
 
       - name: Build Executable (Windows)
         if: runner.os == 'Windows'
         run: |
-          pyinstaller --noconsole --onefile apple_podcast_downloader.py
+          pyinstaller --noconsole --onefile --name "Apple Podcasts Downloader" apple_podcast_downloader.py
 
       - name: Upload macOS Release Artifact
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with:
-          name: Apple-Podcast-Downloader-macOS
-          path: dist/apple_podcast_downloader_mac.zip
+          name: Apple-Podcasts-Downloader-macOS
+          path: dist/Apple_Podcasts_Downloader_mac.zip
 
       - name: Upload Windows Release Artifact
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: Apple-Podcast-Downloader-Windows
-          path: dist/apple_podcast_downloader.exe
+          name: Apple-Podcasts-Downloader-Windows
+          path: dist/Apple Podcasts Downloader.exe
