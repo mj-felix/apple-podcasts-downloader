@@ -2,6 +2,7 @@ import os
 import re
 import threading
 import unicodedata
+from pathlib import Path
 import customtkinter as ctk
 from tkinter import messagebox
 from yt_dlp import YoutubeDL
@@ -169,18 +170,22 @@ class PodcastDownloaderApp(ctk.CTk):
             cleaned_title = sanitize_filename(title)
 
             if cleaned_series:
-                final_filename = f"{cleaned_series} - {cleaned_title}.m4a"
+                filename = f"{cleaned_series} - {cleaned_title}.m4a"
             else:
-                final_filename = f"{cleaned_title}.m4a"
+                filename = f"{cleaned_title}.m4a"
 
-            display_title = final_filename
+            # Set output path explicitly to user's Downloads folder
+            downloads_dir = Path.home() / "Downloads"
+            output_filepath = str(downloads_dir / filename)
+
+            display_title = filename
             if len(display_title) > 90:
                 display_title = display_title[:87] + "..."
 
             # 2. Download with Hook
             download_opts = {
                 "format": "m4a/bestaudio/best",
-                "outtmpl": final_filename,
+                "outtmpl": output_filepath,
                 "quiet": True,
                 "no_warnings": True,
                 "progress_hooks": [self.download_hook],
