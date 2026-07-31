@@ -17,14 +17,12 @@ A clean, modern desktop application built with Python, CustomTkinter, and `yt-dl
 
 ## Download
 
-Pre-built executables for macOS and Windows are available directly in this repository:
+Pre-built executables for macOS and Windows are available on the **[Latest Release](../../releases/latest)** page:
 
-1. Go to the **[Actions](../../actions)** tab.
-2. Click on the latest successful workflow run.
-3. Scroll down to the **Artifacts** section at the bottom of the page.
-4. Download the version for your operating system:
-   * **macOS:** Download `Apple-Podcasts-Downloader-macOS` and open `Apple Podcasts Downloader.app`
-   * **Windows:** Download `Apple-Podcasts-Downloader-Windows` and run `Apple Podcasts Downloader.exe`
+1. Head to the **[Releases](../../releases)** section.
+2. Under **Assets**, download the version for your operating system:
+   * **macOS:** Download `Apple-Podcasts-Downloader-macOS.zip`, extract it, and open `Apple Podcasts Downloader.app`
+   * **Windows:** Download `Apple-Podcasts-Downloader-Windows.exe` and run it directly.
 
 > **Note for macOS users:** On first launch, you may need to right-click `Apple Podcasts Downloader.app` and choose **Open** to bypass macOS Gatekeeper for unsigned applications.
 

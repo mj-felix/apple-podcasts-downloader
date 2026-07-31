@@ -1,56 +1,53 @@
-name: Build Executables
+name: Build and Release
 
 on:
   push:
-    branches: [ "main" ]
     tags:
-      - 'v*'
-  workflow_dispatch:
+      - 'v*' # Triggers whenever you push a tag starting with 'v' (e.g., v1.0.0)
+
+permissions:
+  contents: write # Required to allow GitHub Actions to create releases and upload files
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
+    name: Build Executables
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [macos-latest, windows-latest]
+        include:
+          - os: macos-latest
+            asset_name: Apple-Podcasts-Downloader-macOS.zip
+            build_script: |
+              pyinstaller --noconfirm --onedir --windowed --icon="icon.icns" --name="Apple Podcasts Downloader" main.py
+              cd dist
+              zip -r Apple-Podcasts-Downloader-macOS.zip "Apple Podcasts Downloader.app"
+          - os: windows-latest
+            asset_name: Apple-Podcasts-Downloader-Windows.exe
+            build_script: |
+              pyinstaller --noconfirm --onefile --windowed --name="Apple Podcasts Downloader" main.py
+              cd dist
+              ren "Apple Podcasts Downloader.exe" Apple-Podcasts-Downloader-Windows.exe
 
     steps:
-      - name: Checkout Code
+      - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.10'
 
-      - name: Install Dependencies
+      - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install pyinstaller
 
-      - name: Build App (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          pyinstaller --noconsole --onedir --name "Apple Podcasts Downloader" --icon=icon.icns apple_podcast_downloader.py
-          cd dist
-          zip -r "Apple_Podcasts_Downloader_mac.zip" "Apple Podcasts Downloader.app"
+      - name: Build executable
+        run: ${{ matrix.build_script }}
 
-      - name: Build Executable (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          pyinstaller --noconsole --onefile --name "Apple Podcasts Downloader" apple_podcast_downloader.py
-
-      - name: Upload macOS Release Artifact
-        if: runner.os == 'macOS'
-        uses: actions/upload-artifact@v4
+      - name: Create Release and Upload Assets
+        uses: softprops/action-gh-release@v2
         with:
-          name: Apple-Podcasts-Downloader-macOS
-          path: dist/Apple_Podcasts_Downloader_mac.zip
-
-      - name: Upload Windows Release Artifact
-        if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
-        with:
-          name: Apple-Podcasts-Downloader-Windows
-          path: dist/Apple Podcasts Downloader.exe
+          files: dist/${{ matrix.asset_name }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
